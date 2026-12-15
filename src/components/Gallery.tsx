@@ -1,17 +1,27 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 
 const P = '/pre/WhatsApp Image 2026-12-07 at ';
 const images = [
-  { src: `${P}12.26.38.jpeg`, cls: 'col-span-2 md:col-span-1 md:row-span-2', pos: 'object-top' },
-  { src: `${P}12.27.24.jpeg`, cls: 'md:col-span-2', pos: 'object-center' },
-  { src: `${P}12.27.00.jpeg`, cls: '', pos: 'object-center' },
-  { src: `${P}12.28.47.jpeg`, cls: 'col-span-2 md:col-span-1', pos: 'object-top' },
+  { src: `${P}12.26.38.jpeg`, w: 'w-[78%] sm:w-[36%]', rot: -5, mRot: 0, cls: 'z-10 self-start sm:self-auto' },
+  { src: `${P}12.27.00.jpeg`, w: 'w-[86%] sm:w-[46%]', rot: 4, mRot: 0, cls: 'z-20 -mt-5 sm:mt-14 self-end sm:self-auto sm:-ml-10' },
+  { src: `${P}12.28.47.jpeg`, w: 'w-[80%] sm:w-[38%]', rot: 3, mRot: 0, cls: 'z-30 -mt-5 sm:-mt-16 self-start sm:self-auto sm:ml-[6%]' },
+  { src: `${P}12.27.24.jpeg`, w: 'w-[76%] sm:w-[33%]', rot: -4, mRot: 0, cls: 'z-40 -mt-5 sm:-mt-4 self-end sm:self-auto sm:-ml-6' },
 ];
 
+const useIsMobile = () => {
+  const [m, setM] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches);
+  useEffect(() => {
+    const q = window.matchMedia('(max-width: 639px)');
+    const on = () => setM(q.matches);
+    q.addEventListener('change', on);
+    return () => q.removeEventListener('change', on);
+  }, []);
+  return m;
+};
+
 export const Gallery: React.FC = () => {
-  const [active, setActive] = useState<string | null>(null);
+  const isMobile = useIsMobile();
 
   return (
     <section id="gallery" aria-label="Gallery" className="relative py-20 sm:py-28 px-4 sm:px-6 bg-transparent">
@@ -38,56 +48,22 @@ export const Gallery: React.FC = () => {
           </div>
         </motion.div>
 
-        <div className="columns-1 sm:columns-2 gap-4 sm:gap-6">
+        <div className="relative flex flex-col sm:flex-row sm:flex-wrap sm:justify-center sm:items-start px-2 sm:px-0">
           {images.map((img, i) => (
-            <motion.button
+            <motion.div
               key={img.src}
-              type="button"
-              onClick={() => setActive(img.src)}
-              className="group relative block w-full mb-4 sm:mb-6 break-inside-avoid overflow-hidden rounded-2xl p-1.5 bg-white/70 border border-[#A68846]/30 shadow-[0_15px_40px_rgba(0,0,0,0.08)]"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7, delay: i * 0.12 }}
+              className={`relative block ${img.w} ${img.cls} bg-[#FFFDF8] p-2.5 sm:p-3 pb-7 sm:pb-10 shadow-[0_18px_40px_rgba(60,40,10,0.22)] hover:!z-50 transition-shadow duration-500 hover:shadow-[0_25px_60px_rgba(60,40,10,0.32)]`}
+              initial={{ opacity: 0, y: 40, rotate: 0 }}
+              whileInView={{ opacity: 1, y: 0, rotate: isMobile ? img.mRot : img.rot }}
+              whileHover={isMobile ? undefined : { rotate: 0, scale: 1.04 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.8, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="relative w-full overflow-hidden rounded-xl">
-                <img
-                  src={img.src}
-                  alt="Dameen and Deshika"
-                  loading="lazy"
-                  className={`block w-full h-auto`}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <div className="absolute inset-2 border border-white/0 group-hover:border-white/60 rounded-lg transition-colors duration-500" />
-              </div>
-            </motion.button>
+              <img src={img.src} alt="Dameen and Deshika" loading="lazy" className="block w-full h-auto" />
+            </motion.div>
           ))}
         </div>
       </div>
-
-      <AnimatePresence>
-        {active && (
-          <motion.div
-            className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setActive(null)}
-          >
-            <button className="absolute top-5 right-5 text-white/80 hover:text-white" aria-label="Close">
-              <X className="w-8 h-8" />
-            </button>
-            <motion.img
-              src={active}
-              alt="Dameen and Deshika"
-              className="max-h-[90vh] max-w-full rounded-xl shadow-2xl border-4 border-white/90"
-              initial={{ scale: 0.92 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.92 }}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 };

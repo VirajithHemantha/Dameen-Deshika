@@ -29,7 +29,7 @@ export const Countdown: React.FC<CountdownProps> = ({ targetDate }) => {
   }, [targetDate]);
 
   return (
-    <section aria-label="Countdown" id="countdown" className="relative py-20 sm:py-28 px-6 overflow-hidden bg-transparent">
+    <section aria-label="Countdown" id="countdown" className="relative py-20 sm:py-28 px-3 sm:px-6 overflow-hidden bg-transparent">
 
       <div className="relative z-10">
         <div className="flex items-center justify-center mb-10 sm:mb-14" aria-hidden="true">
@@ -71,13 +71,13 @@ export const Countdown: React.FC<CountdownProps> = ({ targetDate }) => {
               -webkit-backdrop-filter: blur(12px);
               border: 1px solid rgba(160,160,160,0.12);
               border-radius: 0.75rem;
-              padding: 1.75rem 1.5rem;
-              overflow: hidden;
+              padding: 1.5rem 0.75rem;
+              overflow: visible;
             }
             @media (max-width: 639px) {
-              .countdown-glass-wrapper > div { gap: 1rem !important; }
-              .countdown-glass-wrapper > div > div { gap: 0.875rem !important; }
-              .countdown-glass-wrapper svg { margin-left: -0.375rem !important; margin-right: -0.375rem !important; }
+              .countdown-glass-wrapper > div { gap: 0.5rem !important; }
+              .countdown-glass-wrapper > div > div { gap: 0.5rem !important; }
+              .countdown-glass-wrapper svg { margin-left: 0 !important; margin-right: 0 !important; }
             }
             @media (min-width: 640px) {
               .countdown-glass-wrapper {
@@ -103,11 +103,11 @@ export const Countdown: React.FC<CountdownProps> = ({ targetDate }) => {
                   <React.Fragment key={item.label}>
                     <div className="flex items-center gap-8 sm:gap-12 md:gap-14">
                       <div className="flex flex-col items-center gap-2">
-                        <span className="text-4xl sm:text-5xl md:text-6xl font-bold leading-none" style={{ color: "#B8942A", fontVariantNumeric: "tabular-nums", textShadow: "rgba(184,148,42, 0.28) 0px 0px 40px" }}>
+                        <span className="text-[2rem] sm:text-5xl md:text-6xl font-bold leading-[1.15] min-w-[2ch] text-center" style={{ color: "#B8942A", fontVariantNumeric: "tabular-nums", textShadow: "rgba(184,148,42, 0.28) 0px 0px 40px" }}>
                           {String(item.value).padStart(2, '0')}
                         </span>
                         <div className="w-full h-px" style={{ background: "linear-gradient(90deg, transparent, rgba(160,160,160, 0.733), transparent)" }} />
-                        <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.38em] font-sans" style={{ color: "rgba(184,148,42, 0.8)" }}>
+                        <span className="text-[8px] sm:text-[10px] uppercase tracking-[0.2em] sm:tracking-[0.38em] font-sans" style={{ color: "rgba(184,148,42, 0.8)" }}>
                           {item.label}
                         </span>
                       </div>
