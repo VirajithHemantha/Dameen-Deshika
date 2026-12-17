@@ -19,6 +19,8 @@ export const HeroContent: React.FC = () => {
             fetchpriority="high" 
           />
         </picture>
+        {/* Light green tint, matches the global background */}
+        <div className="absolute inset-0 bg-[#F1F7E4] mix-blend-multiply" />
         <div 
           className="absolute inset-0" 
           style={{

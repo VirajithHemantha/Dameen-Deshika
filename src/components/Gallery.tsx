@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 
 const P = '/pre/WhatsApp Image 2026-12-07 at ';
 const images = [
-  { src: `${P}12.26.38.jpeg`, w: 'w-[78%] sm:w-[36%]', rot: -5, mRot: 0, cls: 'z-10 self-start sm:self-auto' },
+  { src: '/WhatsApp Image 2026-12-15 at 15.24.13.jpeg', w: 'w-[78%] sm:w-[36%]', rot: -5, mRot: 0, cls: 'z-10 self-start sm:self-auto' },
   { src: `${P}12.27.00.jpeg`, w: 'w-[86%] sm:w-[46%]', rot: 4, mRot: 0, cls: 'z-20 -mt-5 sm:mt-14 self-end sm:self-auto sm:-ml-10' },
   { src: `${P}12.28.47.jpeg`, w: 'w-[80%] sm:w-[38%]', rot: 3, mRot: 0, cls: 'z-30 -mt-5 sm:-mt-16 self-start sm:self-auto sm:ml-[6%]' },
   { src: `${P}12.27.24.jpeg`, w: 'w-[76%] sm:w-[33%]', rot: -4, mRot: 0, cls: 'z-40 -mt-5 sm:-mt-4 self-end sm:self-auto sm:-ml-6' },

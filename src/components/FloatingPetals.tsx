@@ -3,12 +3,13 @@ import { motion } from 'motion/react';
 
 interface Petal {
   id: number;
+  src: string;
   x: number;
   size: number;
   rotation: number;
+  spin: number;
   duration: number;
   delay: number;
-  color: string;
   drift: number;
 }
 
@@ -16,17 +17,21 @@ export const FloatingPetals: React.FC = () => {
   const [petals, setPetals] = useState<Petal[]>([]);
 
   useEffect(() => {
-    const colors = ['#991B1B', '#B91C1C', '#DC2626', '#EF4444', '#7F1D1D'];
-    const newPetals = Array.from({ length: 8 }).map((_, i) => ({
-      id: i,
-      x: Math.random() * 100,
-      size: Math.random() * 15 + 15,
-      rotation: Math.random() * 360,
-      duration: Math.random() * 15 + 15,
-      delay: Math.random() * 20,
-      color: colors[Math.floor(Math.random() * colors.length)],
-      drift: Math.random() * 40 - 20,
-    }));
+    const newPetals = Array.from({ length: 8 }).map((_, i) => {
+      // Every third flower is the full stem; the rest are single blooms
+      const isStem = i % 3 === 2;
+      return {
+        id: i,
+        src: isStem ? '/lily-stem.webp' : '/lily-petal.webp',
+        x: Math.random() * 100,
+        size: isStem ? Math.random() * 8 + 22 : Math.random() * 6 + 12,
+        rotation: isStem ? Math.random() * 60 - 30 : Math.random() * 360,
+        spin: (isStem ? 180 : 360) * (Math.random() < 0.5 ? -1 : 1),
+        duration: Math.random() * 15 + 15,
+        delay: Math.random() * 20,
+        drift: Math.random() * 40 - 20,
+      };
+    });
     setPetals(newPetals);
   }, []);
 
@@ -36,7 +41,6 @@ export const FloatingPetals: React.FC = () => {
         <motion.div
           key={petal.id}
           className="absolute"
-          style={{ color: petal.color }}
           initial={{
             x: `${petal.x}vw`,
             y: '-10vh',
@@ -46,8 +50,8 @@ export const FloatingPetals: React.FC = () => {
           animate={{
             y: '110vh',
             x: `${petal.x + petal.drift}vw`,
-            rotate: petal.rotation + 720,
-            opacity: [0, 0.8, 0.8, 0]
+            rotate: petal.rotation + petal.spin,
+            opacity: [0, 0.95, 0.95, 0]
           }}
           transition={{
             duration: petal.duration,
@@ -56,16 +60,19 @@ export const FloatingPetals: React.FC = () => {
             ease: "linear"
           }}
         >
-          <svg
-            width={petal.size}
-            height={petal.size}
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className="drop-shadow-sm"
-            style={{ filter: 'brightness(1.1) saturate(1.2) drop-shadow(0 0 10px rgba(153, 27, 27, 0.5))' }}
-          >
-            <path d="M12,2C12,2 10,6 10,10C10,14 12,22 12,22C12,22 14,14 14,10C14,6 12,2 12,2Z" />
-          </svg>
+          <img
+            src={petal.src}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="block max-w-none"
+            style={{
+              height: petal.size,
+              width: 'auto',
+              // Soft shadow keeps the white blooms visible on the ivory background
+              filter: 'drop-shadow(0 1px 2px rgba(60, 50, 30, 0.35))'
+            }}
+          />
         </motion.div>
       ))}
     </div>

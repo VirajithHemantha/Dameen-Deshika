@@ -14,7 +14,7 @@ export const NoteFromUs: React.FC = () => {
       {/* Background Watermark */}
       <div className="absolute inset-0 pointer-events-none">
         <img 
-          src="/pre/WhatsApp Image 2026-12-07 at 12.27.24.jpeg" 
+          src="/pre/WhatsApp Image 2026-12-07 at 12.26.38.jpeg" 
           alt="Background Watermark" 
           className="w-full h-full object-cover opacity-40" 
         />

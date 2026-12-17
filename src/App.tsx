@@ -81,6 +81,8 @@ function LandingPage() {
         alt="Background"
         className="fixed top-0 left-0 w-screen h-screen object-cover -z-10"
       />
+      {/* Light green tint over the background */}
+      <div className="fixed top-0 left-0 w-screen h-screen -z-10 pointer-events-none bg-[#F1F7E4] mix-blend-multiply" aria-hidden="true" />
 
       <FloatingPetals />
 
