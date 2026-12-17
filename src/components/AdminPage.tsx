@@ -4,6 +4,7 @@ import { PREFIXES, PrefixCode, formatDisplayName, buildInviteLink, buildInviteMe
 export const AdminPage: React.FC = () => {
   const [prefix, setPrefix] = useState<PrefixCode>(PREFIXES[0].code);
   const [name, setName] = useState('');
+  // Cleared whenever the form changes, so a link for the previous guest can't be copied by mistake
   const [generated, setGenerated] = useState<{ link: string; displayName: string } | null>(null);
   const [toast, setToast] = useState('');
 
@@ -27,7 +28,7 @@ export const AdminPage: React.FC = () => {
   const copy = async (text: string, label: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      setToast(label);
+      setToast(`✓ ${label}`);
     } catch {
       setToast('Copy failed. Please copy manually.');
     }
@@ -45,14 +46,14 @@ export const AdminPage: React.FC = () => {
         <form onSubmit={handleGenerate} className="space-y-5">
           <div>
             <label htmlFor="prefix" className={label}>Select Prefix</label>
-            <select id="prefix" value={prefix} onChange={e => setPrefix(e.target.value as PrefixCode)} className={`${field} cursor-pointer`}>
+            <select id="prefix" value={prefix} onChange={e => { setPrefix(e.target.value as PrefixCode); setGenerated(null); }} className={`${field} cursor-pointer`}>
               {PREFIXES.map(p => <option key={p.code} value={p.code}>{p.label}</option>)}
             </select>
           </div>
 
           <div>
             <label htmlFor="guest" className={label}>Guest Name</label>
-            <input id="guest" type="text" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Sanjaya" className={field} />
+            <input id="guest" type="text" value={name} onChange={e => { setName(e.target.value); setGenerated(null); }} placeholder="e.g. Sanjaya" className={field} />
             {name.trim() && (
               <p className="text-xs text-stone-400 mt-2">Shows as: <span className="text-[#91763A] font-semibold">{formatDisplayName(prefix, name)}</span></p>
             )}
@@ -111,7 +112,7 @@ export const AdminPage: React.FC = () => {
 
       {toast && (
         <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-full bg-[#111111] text-white text-sm shadow-lg">
-          ✓ {toast}
+          {toast}
         </div>
       )}
     </div>

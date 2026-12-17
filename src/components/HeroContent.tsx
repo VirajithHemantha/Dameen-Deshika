@@ -46,6 +46,9 @@ export const HeroContent: React.FC = () => {
               <span className="text-xl sm:text-3xl md:text-4xl font-serif text-[#111111] text-center px-4 leading-tight" style={{ textShadow: "0 0 20px rgba(255,255,255,1), 0 0 10px rgba(255,255,255,0.9)" }}>
                 {guestName}
               </span>
+              <span className="mt-3 text-sm sm:text-lg font-serif italic text-[#111111] text-center px-4" style={{ textShadow: "0 0 12px rgba(255,255,255,1)" }}>
+                to celebrate our special day with us
+              </span>
             </motion.div>
           )}
           <span className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-serif tracking-[0.15em] text-[#B8942A] uppercase drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]">

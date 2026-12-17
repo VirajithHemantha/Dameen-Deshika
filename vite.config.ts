@@ -5,7 +5,7 @@ import {defineConfig, loadEnv, type Plugin} from 'vite';
 
 const SHARE_FAVICON_PATH = '/ChatGPT Image Aug 6, 2026, 05_51_32 PM.png';
 const SHARE_IMAGE_PATH = '/ChatGPT Image Aug 6, 2026, 05_51_32 PM.png';
-const DEFAULT_SITE_URL = 'https://akila-thilini-weddinginvitation.vercel.app';
+const DEFAULT_SITE_URL = 'https://dameen-deshika-wedding.vercel.app';
 
 function getSiteUrl(env: Record<string, string>): string {
   const configured = env.VITE_SITE_URL?.trim();

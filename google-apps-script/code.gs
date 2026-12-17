@@ -1,89 +1,60 @@
-const SPREADSHEET_ID = '1N4vnOVFVEk4-SwT-nwgvtF_R6E02VLz3ynLcBgXY5F0';
-const SHEET_NAMES = {
-  rsvp: 'rsvp',
-};
+const SPREADSHEET_ID = '164Ud6TyhKHtAZ089JDByC-WP1GseBhLrS0nO5mJB7Ek';
+const SHEET_NAME = 'rsvp';
+const HEADERS = ['Timestamp', 'Name', 'Status', 'Submitted At (ISO)'];
 
+// Run this once from the editor: it asks for permission and creates the "rsvp" tab.
+function setup() {
+  getRsvpSheet();
+}
+
+// Receives each RSVP from the wedding website.
 function doPost(e) {
+  const lock = LockService.getScriptLock();
   try {
-    const sheetKey = ((e && e.parameter && e.parameter.sheet) || '').toLowerCase();
-    const payloadJson = (e && e.parameter && e.parameter.payload) || '{}';
+    lock.waitLock(20000); // two guests replying at once can't clash
 
-    if (!SHEET_NAMES[sheetKey]) {
+    const params = (e && e.parameter) || {};
+    if (String(params.sheet || '').toLowerCase() !== 'rsvp') {
       return jsonResponse({ ok: false, error: 'Invalid sheet name. Use rsvp.' });
     }
 
-    const payload = JSON.parse(payloadJson);
-    const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
-    const sheetName = SHEET_NAMES[sheetKey];
-    
-    // Auto-create the sheet if it doesn't exist
-    const sheet = spreadsheet.getSheetByName(sheetName) || spreadsheet.insertSheet(sheetName);
+    const payload = JSON.parse(params.payload || '{}');
+    const name = clean(payload.name);
+    const status = clean(payload.status);
+    if (!name || !status) {
+      return jsonResponse({ ok: false, error: 'Name and status are required.' });
+    }
 
-    // Auto-create headers if the sheet is empty
-    ensureHeaders(sheetKey, sheet);
-    
-    // Append the new response row
-    sheet.appendRow(buildRow(sheetKey, payload));
-
-    return jsonResponse({ ok: true, sheet: sheetName });
+    getRsvpSheet().appendRow([new Date(), name, status, clean(payload.submittedAt)]);
+    SpreadsheetApp.flush();
+    return jsonResponse({ ok: true });
   } catch (error) {
-    return jsonResponse({
-      ok: false,
-      error: String(error && error.message ? error.message : error),
-    });
+    return jsonResponse({ ok: false, error: String((error && error.message) || error) });
+  } finally {
+    lock.releaseLock();
   }
 }
 
-function doGet(e) {
-  const action = ((e && e.parameter && e.parameter.action) || '').toLowerCase();
-
-  if (action === 'health') {
-    return jsonResponse({ ok: true, service: 'wedding-forms', timestamp: new Date().toISOString() });
-  }
-
-  return jsonResponse({ ok: true, message: 'Use POST with sheet=rsvp and payload=<json>' });
+// Open the web app URL in a browser to check that it is running.
+function doGet() {
+  return jsonResponse({ ok: true, service: 'dameen-deshika-rsvp' });
 }
 
-function ensureHeaders(sheetKey, sheet) {
-  // If there are already rows, we don't need to add headers
-  if (sheet.getLastRow() > 0) {
-    return;
+function getRsvpSheet() {
+  const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = spreadsheet.getSheetByName(SHEET_NAME) || spreadsheet.insertSheet(SHEET_NAME);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADERS);
+    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#f3f3f3');
+    sheet.setFrozenRows(1);
   }
-
-  if (sheetKey === 'rsvp') {
-    sheet.appendRow(['Timestamp', 'Name', 'Status', 'Submitted At (ISO)']);
-    
-    // Format the header row to make it bold and add a background color
-    const headerRange = sheet.getRange(1, 1, 1, 4);
-    headerRange.setFontWeight("bold");
-    headerRange.setBackground("#f3f3f3");
-    
-    // Auto-resize columns for better readability
-    sheet.autoResizeColumns(1, 4);
-    return;
-  }
+  return sheet;
 }
 
-function buildRow(sheetKey, payload) {
-  const now = new Date();
-
-  if (sheetKey === 'rsvp') {
-    return [
-      now,
-      sanitize(payload.name),
-      sanitize(payload.status),
-      sanitize(payload.submittedAt),
-    ];
-  }
-
-  return [now, JSON.stringify(payload)];
-}
-
-function sanitize(value) {
-  if (value === null || value === undefined) {
-    return '';
-  }
-  return String(value).trim();
+// Trims text and stops values starting with = + - @ from running as formulas.
+function clean(value) {
+  const text = String(value === null || value === undefined ? '' : value).trim().slice(0, 300);
+  return /^[=+\-@]/.test(text) ? "'" + text : text;
 }
 
 function jsonResponse(data) {
@@ -91,4 +62,3 @@ function jsonResponse(data) {
     .createTextOutput(JSON.stringify(data))
     .setMimeType(ContentService.MimeType.JSON);
 }
-
